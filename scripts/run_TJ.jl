@@ -61,7 +61,7 @@ function tj_config(T::Real, J::AbstractVector{<:Real}; dr::Real=TJ_DR)
 end
 
 """
-    run_TJ(T, J; dr=0.25, plot=true) -> RunData
+    run_TJ(T, J; dr=0.0625, plot=true) -> RunData
 
 Run the constraint-solved scheme to time T with observer(s) at areal radius J
 (a number or a vector, in r_h), save to results/<tj_run_name>/ and, if `plot`,
@@ -94,9 +94,9 @@ end
 const TJ_HELP = """
 Constraint-solved MMIEF run for total time T and areal radius J (units of r_h).
 Usage: julia --project=. scripts/run_TJ.jl T J [--dr DR] [--no-plot]
-  T          final time, e.g. 600
-  J          observer areal radius, e.g. 30, or a list 10,30,50
-  --dr DR    radial spacing (default 0.25); also appended to the folder name
+  T          final time, e.g. 200
+  J          observer areal radius, e.g. 15, or a list 5,15,30
+  --dr DR    radial spacing (default 0.0625); also appended to the folder name
   --no-plot  do not render tail_loglog.png (it needs the viz/ environment)
 Output: results/T<T>_J<J>_run/, e.g. results/T600_J30_run/phi_J30.csv.
 The outer boundary is placed at rmax >= T + J + 10, beyond causal reach."""
