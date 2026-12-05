@@ -15,11 +15,13 @@ dimensions.
   with `rh = 2` reproduces the original (3+1) code (the full (3+1) test-suite,
   including the frozen-legacy equivalence test, runs in this repository at D = 4).
 - Units: G_6 = c = 1, κ = 8π; all lengths and times in units of the initial
-  horizon areal radius **r_h = 1** (the (3+1) repository used r_h = 1).
+  horizon areal radius **r_h = 1** (the (3+1) repository used units of M0 = 1).
 - Metric `ds² = −α²dt² + a²(dr+βdt)² + J²dΩ₄²`, gauge `J = r + f(t)`,
   `α = a(1−β)`. What changes with D is listed in
-  [EQUATIONS.md](EQUATIONS.md) (with the derivation of the D-dimensional mass
-  function, initial data, boundary conditions and references).
+  [EQUATIONS.md](EQUATIONS.md), with the derivation of the D-dimensional mass
+  function, initial data, boundary conditions and references. The same content
+  is in LaTeX in [EQUATIONS.tex](EQUATIONS.tex) (`pdflatex EQUATIONS.tex`; CI
+  also builds the PDF as an artifact).
 - Reference values for D = 6 (l = 0): QNM `ω r_h = 0.8894397 − 0.5330988 i`
   (computed with `scripts/tangherlini_qnm.jl`), late-time tail `φ ~ t^−10`
   (Cardoso et al. 2003).

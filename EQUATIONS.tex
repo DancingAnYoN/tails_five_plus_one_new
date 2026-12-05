@@ -1,0 +1,248 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\kap}{\kappa}
+\newcommand{\dd}{\mathrm{d}}
+
+\title{Equations implemented in MMIEF\\[2pt]
+\large $(5+1)$-dimensional Einstein--Klein--Gordon evolution in MMIEF gauge}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{References.}
+P.~Ryka{\l}a, \emph{Wonders of Self-Gravitating Scalar Fields} (project notes
+\texttt{EINSTEIN\_KELIN\_GORDON\_SYSTEM-4.pdf}), Part~5: \S5.1 (general $D$)
+and \S5.3 ($D=6$); equation numbers ``PDF~($n$)'' refer to it.
+R.~L.~Marsa and M.~W.~Choptuik, \emph{Black-hole--scalar-field interactions in
+spherical symmetry}, Phys.\ Rev.\ D \textbf{54}, 4929 (1996), gr-qc/9607034
+(``MC~($n$)''). The code follows the flow of MC: MMIEF gauge, horizon excision
+and locking, constraint-based reconstruction, mass-aspect function,
+Schwarzschild-type initial-data ansatz and outgoing boundary conditions,
+generalised here to $D$ dimensions.
+
+The code is written for general spacetime dimension $D=\texttt{Config.D}$
+(spheres $S^n$, $n=D-2$). The default and target is $D=6$, $n=4$;
+$D=4$, $r_h=2$ reproduces the original $(3+1)$ repository up to round-off
+(\texttt{test/regression/test\_legacy\_equivalence.jl}).
+
+\section{Conventions and gauge}
+
+$G_D=c=1$, signature $(-,+,\dots,+)$, MTW curvature conventions,
+$K_{ij}=-\tfrac12\mathcal L_n\gamma_{ij}$, $\kap\equiv\kap_D=8\pi$.
+\begin{equation}
+ \dd s^2=-\alpha^2\dd t^2+a^2(\dd r+\beta\,\dd t)^2+J^2\dd\Omega_n^2,\qquad
+ J(t,r)=r+f(t),\qquad \alpha=a(1-\beta)
+ \qquad\text{(PDF 71--76)}.
+\end{equation}
+\begin{equation}
+ A=K^r{}_r,\quad B=K^\theta{}_\theta,\quad K=A+nB,\quad
+ \Phi=\partial_r\varphi,\quad \Pi=\frac a\alpha(\partial_t\varphi-\beta\Phi).
+\end{equation}
+Radial null speeds are $-1$ (ingoing) and $1-2\beta$ (outgoing), independent of
+$D$. The gauge relations are dimension independent (PDF 78--81, MC 2.6):
+\begin{equation}
+ \beta=\frac{\dot f+Q}{1+Q},\qquad \alpha=\frac{a(1-\dot f)}{1+Q},\qquad Q=aJB .
+\end{equation}
+
+\section{Evolved equations}
+
+General $D$; the $D=6$ values are given in brackets.
+\begin{align}
+ \dot a&=-a^2(1-\beta)A+(a\beta)' ,\\
+ \dot B&=\beta B'+a(1-\beta)B\,(A+nB)
+     +\frac{(n-1)(1-\beta)}{J^2}\Big(a-\frac1a\Big)+\frac{\beta'}{aJ}
+     &&[\,A+4B,\ 3(1-\beta)\,],\\
+ \dot\Phi&=\big[\beta\Phi+(1-\beta)\Pi\big]' ,\\
+ \dot\Pi&=J^{-n}\big[J^{n}(\beta\Pi+(1-\beta)\Phi)\big]'-\frac{n\dot f}{J}\,\Pi
+     &&[\,J^4\,],\\
+ \dot\varphi&=\beta\Phi+(1-\beta)\Pi ,\\
+ \dot f&=\left.\frac{\kap}{n(n-1)}\,\frac{J^2}{a^2}\,(\Phi+\Pi)^2\right|_{r_h}
+     &&\Big[\tfrac{\kap}{12}=\tfrac{2\pi}{3}\Big].
+\end{align}
+These are PDF (85), (87)/(123), (88)--(90)/(124)--(126) and (95)/(131). The
+$\Pi$ equation is the conservative form
+$\partial_t(J^n\Pi)=\partial_r[J^n(\beta\Pi+(1-\beta)\Phi)]$ expanded with
+$\partial_tJ=\dot f$. It is equivalent to PDF (91)/(127),
+$\partial_t\Pi=\partial_r[\beta\Pi+(1-\beta)\Phi]+n(1-\beta)(aB\Pi+\Phi/J)$,
+by $\dot f=\beta-(1-\beta)Q$.
+
+The $A$ evolution equation PDF (86)/(122) is \emph{not} integrated: as in the
+$(3+1)$ code and MC Sec.~IV, $A$ is taken from the momentum constraint.
+Implementation: \texttt{src/EinsteinEquations.jl} ($a$, $B$),
+\texttt{src/ScalarField.jl} ($\Phi,\Pi,\varphi$),
+\texttt{src/Geometry.jl} (\texttt{fdot\_horizon}).
+
+\section{Constraints and the mass parameter}
+
+Hamiltonian and momentum constraints (PDF 82--84; $D=6$: PDF 118--120):
+\begin{align}
+ a'&=-\frac{n-1}{2J}(a^3-a)-\frac{a^3J}{2}B\,\big(2A+(n-1)B\big)
+     +\frac{\kap aJ}{2n}(\Phi^2+\Pi^2),\\
+ B'&=\frac{A-B}{J}+\frac{\kap}{n\,a}\Phi\Pi
+ \quad\Longleftrightarrow\quad A=B+JB'-\frac{\kap J}{n\,a}\Phi\Pi .
+\end{align}
+
+\paragraph{Misner--Sharp mass parameter} (generalising MC 2.25--2.27). Define
+\begin{equation}
+ \mu(t,r)=J^{\,n-1}\big(1-g^{\mu\nu}\partial_\mu J\,\partial_\nu J\big)
+        =J^{\,n-1}\Big(1-\frac1{a^2}+J^2B^2\Big),
+\end{equation}
+which equals the Tangherlini parameter $\mu$ (metric function
+$1-\mu/J^{D-3}$) in vacuum. The physical (ADM-normalised, $G_D=1$) mass is
+$M=(D-2)\,\Omega_{D-2}\,\mu/(16\pi)$; with $\Omega_4=8\pi^2/3$ this is
+$M=2\pi\mu/3$ for $D=6$ and $M=\mu/2$ for $D=4$.
+
+\paragraph{Derivation of the radial mass equation.}
+With $X=1-1/a^2+J^2B^2$ and $J'=1$,
+$\mu'=J^{n-2}\big[(n-1)X+JX'\big]$ and $JX'=2Ja'/a^3+2J^2B^2+2J^3BB'$.
+Insert the Hamiltonian constraint in the form
+$2Ja'/a^3=(\kap J^2/n)(\Phi^2+\Pi^2)/a^2-(n-1)X-2J^2AB$
+and the momentum constraint
+$2J^3BB'=2J^2B(A-B)+(2\kap J^3B/(na))\Phi\Pi$. All geometric terms cancel:
+\begin{equation}
+ \boxed{\;\mu'=\frac{\kap J^{n}}{n}\left[\frac{\Phi^2+\Pi^2}{a^2}
+ +\frac{2JB}{a}\,\Phi\Pi\right]\;}
+ \qquad (D=4,\ \mu=2m:\ \text{MC 2.27}).
+\end{equation}
+The Hamiltonian projection integrates $\mu$ outward from the horizon value
+$\mu(r_h)=J_h^{\,n-1}$ ($aJB=1$) with RK4 and sets
+$a=\big(1-\mu/J^{n-1}+J^2B^2\big)^{-1/2}$
+(\texttt{Constraints.project\_hamiltonian!}).
+
+\section{Exact Schwarzschild--Tangherlini data}
+
+In vacuum MMIEF is ingoing Eddington--Finkelstein (Kerr--Schild) slicing,
+$\dd s^2=-\dd t^2+\dd J^2+H(\dd t+\dd J)^2+J^2\dd\Omega_n^2$ with
+$H=\mu/J^{n-1}$ and $\mu=r_h^{\,n-1}$:
+\begin{gather}
+ a=\sqrt{1+H},\quad \beta=\frac H{1+H},\quad \alpha=\frac1{\sqrt{1+H}},\quad
+ B=\frac{H}{J\sqrt{1+H}},\quad A=\frac{H'(2+H)}{2(1+H)^{3/2}},\quad
+ H'=-\frac{(n-1)H}{J},\\
+ \partial_JB=\frac BJ\left[-n+\frac{(n-1)H}{2(1+H)}\right].
+\end{gather}
+For $D=4$, $\mu=2M$ this is MC (2.23)--(2.24). At $J=r_h$, $H=1$ and
+$aJB=1$. These data satisfy all equations of Secs.~2--3; this is tested by
+the unbalanced discrete right-hand side converging to zero at fourth order
+(\texttt{test/integration/test\_five\_plus\_one.jl}).
+
+\section{Horizon locking}
+
+The outgoing expansion is $\theta_+=(n/J)(1/a-JB)$ (PDF 92/128); a marginally
+outer-trapped sphere has $Q=aJB=1$. Requiring $\partial_tQ|_{r_h}=0$ and using
+the evolution equations and both constraints gives PDF (95)/(131),
+$\dot f=\kap J^2(\Phi+\Pi)^2/\big(n(n-1)a^2\big)$ at $r_h$. Numerically, the
+drift of $aJB-1$ at the horizon over one unprojected RK4 step converges to zero
+with resolution (tested), which checks the $D=6$ coefficient $\kap/12$.
+
+\section{Initial data (MC Sec.~V, generalised)}
+
+At $t=0$, $f=\dot f=0$ and $J=r$. The scalar profile is
+$\varphi=\varepsilon\,\chi(r)\exp[-(r-r_0)^2/\sigma^2]$, with a $C^\infty$
+cutoff $\chi$ vanishing near the horizon (as in the $(3+1)$ code).
+
+\paragraph{Ingoing pulse (assumption).} MC use the exact flat-space ingoing
+wave $\varphi=F(t+r)/r$. In $D$ dimensions the analogue used here is
+$J^{n/2}\varphi=F(t+J)$, which gives
+$\partial_t\varphi=\Phi+\tfrac n2\varphi/r$ and
+\begin{equation}
+ \Pi=\frac{\partial_t\varphi-\beta\Phi}{1-\beta}
+    =\Phi+\frac n2\,(1+aJB)\,\frac{\varphi}{r}.
+\end{equation}
+For $n=2$ this is exact in flat space. For $n=4$ ($D=6$) the flat-space
+ingoing solution is $J^2\varphi=F+O(F'/J)$, so the pulse is ingoing to leading
+order in $\sigma/r_0$ and carries a small outgoing admixture.
+
+\paragraph{Geometry.} Following MC (5.5), $K^r{}_r$ is fixed by its vacuum
+form with the local mass parameter, $A=A_{\rm T}(r;\mu(r))$, and $(\mu,B)$
+are integrated outward from $\mu(r_h)=r_h^{\,n-1}$,
+$B(r_h)=B_{\rm T}(r_h)$, using the mass equation of Sec.~3 and the momentum
+constraint. Only the deviations $\delta\mu=\mu-\mu_0$,
+$\delta B=B-B_{\rm T}(\mu_0)$ are integrated, so vacuum data are exact.
+
+\section{Outer and inner boundaries (MC 4.10--4.23, generalised)}
+
+\begin{itemize}
+\item Inner boundary: the apparent horizon $r=r_h$ is an outflow boundary;
+  one-sided fourth-order stencils, nothing imposed.
+\item Outer boundary: Sommerfeld conditions $(\partial_t+c\,\partial_r)(\cdot)=0$,
+  $c=1-2\beta$, on quantities with the expected large-$J$ falloff:
+  $J^{n/2}\varphi$, $J^{n-1}(a-1)$ (since $a-1\approx\mu/(2J^{n-1})$) and
+  $J^nB$ (since $B\approx\mu/J^n$). With $k=n/2$:
+\end{itemize}
+\begin{align}
+ &(1-\beta)(\Pi+\Phi)+k\,\frac{1-2\beta+\dot f}{J}\,\varphi=0,\\
+ &\dot\Phi=-c\,\Phi'-\frac{k(\dot f+c)-2J\beta'}{J}\,\Phi
+    +k\,\frac{\dot f+c+2J\beta'}{J^2}\,\varphi,\\
+ &\dot a=-c\,a'-(n-1)(\dot f+c)\,\frac{a-1}{J},\qquad
+  \dot B=-c\,B'-n(\dot f+c)\,\frac BJ .
+\end{align}
+For $D=6$ the scalar condition is only leading order ($J^2\varphi$ is not
+exactly advected in five space dimensions), so reflections must be checked by
+increasing $r_{\max}$. No sponge filter is used (MC used one); the
+Kreiss--Oliger dissipation of the $(3+1)$ code is kept.
+
+\section{Numerical discretization (unchanged from the (3+1) code)}
+
+Fixed grid $r_i=r_h+(i-1)\Delta r$; fourth-order centred differences with
+fourth-order one-sided edges; sixth-difference Kreiss--Oliger dissipation;
+method of lines with classical RK4 and Courant number $C=\Delta t/\Delta r$.
+Two solver paths: \texttt{run\_evolution} ($a$ and $B$ evolved, $a$ re-projected
+on the Hamiltonian constraint at every stage) and
+\texttt{run\_constraint\_solved} ($a$ always from the constraint).
+Well-balancing subtracts the discrete right-hand side of the exact
+Tangherlini background.
+
+\section{Waveforms, quasinormal modes and tails}
+
+Observers at fixed areal radius $J_{\rm obs}$ sit at
+$r_{\rm obs}(t)=J_{\rm obs}-f(t)$; observer time $T=t-f$. Lengths and times are
+in units of $r_h$ (\texttt{Config.rh = 1}).
+
+\paragraph{Outgoing null delay} (used to shift fit windows):
+$\Delta T=\int(1+H)/(1-H)\,\dd J$, evaluated in closed form through the roots
+of unity in \texttt{mmief\_outgoing\_delay(J, J\_ref, rh, D)}; for $D=4$ it is
+$\Delta J+4M\ln[(J-2M)/(J_{\rm ref}-2M)]$.
+
+\paragraph{Fundamental $l=0$ scalar QNM} of Schwarzschild--Tangherlini, in units
+of the final horizon radius $r_{hf}$, time dependence $e^{-i\omega T}$:
+
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+$D$ & $\omega\,r_h$\\
+\midrule
+4 & $0.2209099-0.2097914\,i$ \quad ($=2\times(0.110455-0.104896\,i)$ in units of $M$)\\
+5 & $0.5338356-0.3833754\,i$\\
+6 & $\mathbf{0.8894397-0.5330988\,i}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These were computed with \texttt{scripts/tangherlini\_qnm.jl} (hyperboloidal
+Chebyshev collocation of the ingoing-Eddington--Finkelstein radial equation;
+digits stable from $N=30$ to $60$). The $D=4$ entry reproduces the standard
+value.
+
+\paragraph{Late-time tail} at fixed radius (Cardoso, Yoshida, Dias, Lemos,
+hep-th/0307122): $\varphi\sim t^{-(2l+3D-8)}$ for even $D>4$, i.e.\
+$t^{-10}$ for $l=0$, $D=6$ (black-hole induced, with no flat-space
+contribution); $t^{-(2l+D-2)}$ for odd $D$; Price's $t^{-3}$ for $D=4$.
+
+\section{Typos and inconsistencies found in the sources}
+
+\begin{itemize}
+\item PDF (29), (65): the last term in the bracket is $2J^2AB$ (printed as
+  $2JAB$); (82) is consistent with $2J^2AB$.
+\item PDF \S5.3.1 repeats ``The angular metric evolution equation gives''
+  before (116); (116)--(117) follow from combining (115) with
+  $\alpha=a(1-\beta)$.
+\item PDF (60)/(95), ``derivation TBD'': the coefficient
+  $\kap/((D-2)(D-3))$ is the one for which $aJB-1$ at $r_h$ stays constant to
+  truncation error (checked numerically for $D=6$ in the tests).
+\end{itemize}
+
+\end{document}

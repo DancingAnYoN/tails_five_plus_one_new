@@ -1,5 +1,8 @@
 # Equations implemented in MMIEF — (5+1)-dimensional version
 
+The same content is available in LaTeX in [EQUATIONS.tex](EQUATIONS.tex);
+keep the two files in sync.
+
 References:
 
 - P. Rykała, *Wonders of Self-Gravitating Scalar Fields* (project PDF

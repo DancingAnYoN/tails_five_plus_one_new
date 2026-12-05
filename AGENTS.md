@@ -41,7 +41,8 @@ use the two more general skills for reusable derivations or algorithms.
 - Source: Julia package `src/MMIEF.jl`; CLI entry: `scripts/run_simulation.jl`.
 - MATLAB/NumPy-style reasoning is not a substitute for verifying Julia semantics.
 - Core environment: `julia --project=. scripts/run_simulation.jl --smoke --vacuum`.
-- D-dimensional equations and their derivation: `EQUATIONS.md`.
+- D-dimensional equations and their derivation: `EQUATIONS.md`, with the same
+  content in LaTeX in `EQUATIONS.tex`; keep the two in sync.
 - Standard run: `julia --project=. scripts/run_simulation.jl --standard`.
 - Core tests: `julia --project=. -e 'using Pkg; Pkg.test()'`.
 - GLMakie is in **separate** `viz/` environment. First-time setup, from root:

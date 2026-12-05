@@ -24,3 +24,12 @@ Thumbs.db
 # Temporary Python artifacts from external analysis
 __pycache__/
 *.pyc
+
+# LaTeX build files (EQUATIONS.tex)
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+/EQUATIONS.pdf
